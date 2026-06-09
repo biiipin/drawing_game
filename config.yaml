@@ -1,0 +1,28 @@
+camera:
+  width: 1280
+  height: 720
+
+drawing:
+  brush_thickness: 10
+  eraser_thickness: 15
+  smooth_draw: 0.15
+  smooth_erase: 0.18
+  draw_pixel_min: 1000
+
+timing:
+  eraser_hold_time: 1.0
+  clear_hold_time: 1.5
+  prediction_interval: 2.0
+  game_time_limit: 60
+
+game:
+  target_confidence: 50
+  
+hand_detector:
+  max_hands: 2
+  detection_confidence: 0.65
+  tracking_confidence: 0.65
+
+sounds:
+  success: "sounds/success.wav"
+  tick: "sounds/tick.wav"
