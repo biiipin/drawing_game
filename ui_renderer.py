@@ -5,7 +5,6 @@ import time
 
 try:
     import pygame
-    pygame.mixer.init()
     PYGAME_AVAILABLE = True
 except Exception:
     PYGAME_AVAILABLE = False
@@ -36,11 +35,13 @@ class UIRenderer:
         try:
             self.sound_success = pygame.mixer.Sound(cfg["sounds"]["success"])
         except Exception:
-            pass
+             pass
+    
         try:
             self.sound_tick = pygame.mixer.Sound(cfg["sounds"]["tick"])
         except Exception:
             pass
+
 
     def play_success(self):
         if self.sound_success and not self._success_played:
@@ -72,25 +73,32 @@ class UIRenderer:
 
         # Timer — pulses red in last 10 s
         timer_color = self._pulse_color(remaining)
-        cv.putText(frame, f"Time Left: {int(remaining)}s", (1000, 50),
-                   cv.FONT_HERSHEY_SIMPLEX, 0.9, timer_color, 2)
+        cv.putText(frame, f"Time Left: {int(remaining)}s", (1070, 50),
+                   cv.FONT_HERSHEY_SIMPLEX, 0.7, timer_color, 2)
 
         # Prediction box background
         # cv.rectangle(frame, (10, 50), (520, 200), (30, 30, 30), cv.FILLED)
 
         # Prediction + confidence
-        cv.putText(frame, f"Prediction: {state.prediction}", (20, 120),
-                   cv.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2)
-        cv.putText(frame, f"Confidence: {state.prediction_conf:.1f}%", (20, 150),
-                   cv.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+        cv.putText(frame, f"Prediction: {state.prediction}", (20, 180),
+                   cv.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
+        cv.putText(frame, f"Confidence: {state.prediction_conf:.1f}%", (20, 210),
+                   cv.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
 
         # Prompt
-        cv.putText(frame, f"Draw: {state.current_prompt}", (500, 50),
-                   cv.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 255), 2)
+        words = state.current_riddle.split()
+        mid   = len(words) // 2
+        line1 = " ".join(words[:mid])
+        line2 = " ".join(words[mid:])
+
+        cv.putText(frame, line1, (500, 50),
+                cv.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
+        cv.putText(frame, line2, (500, 80),
+                cv.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
 
         # Mode
-        cv.putText(frame, f"Status: {state.mode}", (20, 200),
-                   cv.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
+        cv.putText(frame, f"Status: {state.mode}", (20, 240),
+                   cv.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
 
         return frame
 
@@ -105,11 +113,11 @@ class UIRenderer:
         # -- Eraser hold arc (top-right area) --
         if state.eraser_start_time is not None and not state.eraser_mode:
             progress = min(1.0, (now - state.eraser_start_time) / self.eraser_hold)
-            self._draw_arc(frame, center=(self.cam_w - 80, 80),
+            self._draw_arc(frame, center=(self.cam_w - 80, 100),
                            radius=40, progress=progress,
                            label="ERASER", color=(0, 200, 255))
 
-        # -- Clear hold arc (bottom-right area) --
+        # -- Clear hold arc --
         if state.clear_start_time is not None:
             progress = min(1.0, (now - state.clear_start_time) / self.clear_hold)
             self._draw_arc(frame, center=(self.cam_w - 80, self.cam_h - 80),
@@ -175,21 +183,23 @@ class UIRenderer:
 
     #  END SCREENS
 
-    def show_success_screen(self, completion_time: float):
+    def show_success_screen(self, completion_time: float, prompt: str):
         result = np.zeros((300, 600, 3), dtype=np.uint8)
         cv.putText(result, "YOU WIN!",
-                   (150, 120), cv.FONT_HERSHEY_SIMPLEX, 1.5, (0, 255, 0), 3)
+                (150, 100), cv.FONT_HERSHEY_SIMPLEX, 1.5, (0, 255, 0), 3)
         cv.putText(result, f"Time: {completion_time:.2f}s",
-                   (150, 200), cv.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
+                (150, 170), cv.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
+        cv.putText(result, f"Answer: {prompt}",
+                (80, 240), cv.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
         cv.imshow("Result", result)
         cv.waitKey(5000)
 
-    def show_timeout_screen(self, prompt: str):
+    def show_timeout_screen(self, prompt: str, riddle: str):
         result = np.zeros((300, 700, 3), dtype=np.uint8)
         cv.putText(result, "TIME UP!",
-                   (180, 100), cv.FONT_HERSHEY_SIMPLEX, 1.5, (0, 0, 255), 3)
-        cv.putText(result, f"Prompt was: {prompt}",
-                   (100, 180), cv.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
+               (180, 80), cv.FONT_HERSHEY_SIMPLEX, 1.5, (0, 0, 255), 3)
+        cv.putText(result, f"Answer: {prompt}",
+               (40, 180), cv.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
         cv.imshow("Result", result)
         cv.waitKey(5000)
 
