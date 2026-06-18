@@ -104,8 +104,13 @@ class HandGestureHandler:
             if state.eraser_start_time is None:
                 state.eraser_start_time = now
 
-            if now - state.eraser_start_time >= self.eraser_hold_time:
-                state.eraser_mode = True
+            elapsed  = now - state.eraser_start_time
+            progress = elapsed / self.eraser_hold_time
+
+            # Once fully activated, lock into eraser mode and hide the bar
+            if progress >= 1.0:
+                state.eraser_mode       = True
+                state.eraser_start_time = None   # reset so bar disappears
 
             if state.eraser_mode:
                 if xp == 0 and yp == 0:

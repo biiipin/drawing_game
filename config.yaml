@@ -3,8 +3,8 @@ camera:
   height: 720
 
 drawing:
-  brush_thickness: 10
-  eraser_thickness: 15
+  brush_thickness: 7
+  eraser_thickness: 12
   smooth_draw: 0.15
   smooth_erase: 0.18
   draw_pixel_min: 1000
@@ -13,7 +13,7 @@ timing:
   eraser_hold_time: 1.0
   clear_hold_time: 1.5
   prediction_interval: 2.0
-  game_time_limit: 180
+  game_time_limit: 100
 
 game:
   target_confidence: 50
